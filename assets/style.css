@@ -855,3 +855,17 @@ body.news-view .eye-cursor { display: none; }
 .fm-ad { width: min(900px, calc(100% - 32px)); margin: 24px auto 0; display: grid; gap: 4px; justify-items: center; padding: 8px; border-radius: 14px; background: #fff; }
 .fm-ad .np-ad-label { color: #666; }
 .ad-link { display: block; width: 100%; }
+
+/* ---------- Floating WhatsApp button (4 Dec) ---------- */
+.wa-float { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px;
+  padding: 10px 18px 10px 10px; border-radius: 999px; background: #25d366; color: #fff; text-decoration: none;
+  font: 700 1rem/1 system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: transform .15s; }
+.wa-float:hover { transform: translateY(-2px); }
+.wa-float svg { width: 34px; height: 34px; flex: none; }
+.mini:not([hidden]) ~ .wa-float { bottom: 84px; }
+@media (max-width: 700px) {
+  .wa-float { padding: 11px; right: 12px; bottom: 14px; }
+  .wa-float span { display: none; }
+  .wa-float svg { width: 30px; height: 30px; }
+  .mini:not([hidden]) ~ .wa-float { bottom: 80px; }
+}
