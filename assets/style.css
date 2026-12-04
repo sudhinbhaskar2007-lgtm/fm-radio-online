@@ -893,3 +893,7 @@ body.news-view .wa-fm, body:not(.news-view) .wa-news { display: none !important;
   .wa-panel { right: 12px; bottom: 76px; }
   .mini:not([hidden]) ~ .wa-panel { bottom: 142px; max-height: calc(100vh - 160px); }
 }
+
+/* Whole portrait poster on the article page (4 Dec) */
+.np-thumb-big.np-fit, .np-article .np-thumb-big.np-fit { aspect-ratio: auto; background: #f1eef4; }
+.np-thumb-big.np-fit img { height: auto; max-height: 90vh; object-fit: contain; margin: 0 auto; }

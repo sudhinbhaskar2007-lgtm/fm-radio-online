@@ -262,6 +262,8 @@
     var src = safeImg(n.image);
     if (src) {
       var i = new Image(); i.src = src; i.alt = ""; i.loading = "lazy";
+      // Portrait posters (e.g. event flyers) are shown whole on the article page, never cropped (Sudhin, 4 Dec).
+      if (/np-thumb-big/.test(cls || "")) i.onload = function () { if (i.naturalHeight > i.naturalWidth * 0.8) t.classList.add("np-fit"); };
       t.appendChild(i);
     } else {
       t.classList.add("np-thumb-empty");
