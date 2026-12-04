@@ -282,6 +282,7 @@
     m.appendChild(t);
     return m;
   }
+  function byline(n) { return n.datelineMl + ": മിഴി സ്വന്തം ലേഖകൻ"; }
   function card(n, kind) {
     var a = el("a", "np-card np-card-" + kind);
     a.href = "#story=" + n.id;
@@ -292,6 +293,7 @@
     // Malayalam only for now (Sudhin, 24 Nov): English line shown only when there is no Malayalam headline.
     if (!n.titleMl) b.appendChild(el("h3", "np-h-ml", n.title));
     if (n.author) b.appendChild(el("p", "np-byline np-byline-card", "Updated by " + n.author + (n.authorMl ? " · " + n.authorMl : "")));
+    else if (n.datelineMl) b.appendChild(el("p", "np-byline np-byline-card ml", byline(n)));
     if (kind !== "small" && (n.summaryMl || n.summary)) {
       var sm = el("p", "np-sum" + (n.summaryMl ? " ml" : ""), n.summaryMl || n.summary);
       b.appendChild(sm);
@@ -578,6 +580,9 @@
     if (n.author) {
       var by = el("p", "np-byline", "Updated by " + n.author + (n.authorMl ? " · " + n.authorMl : ""));
       $("rdMeta").insertAdjacentElement("afterend", by);
+    } else if (n.datelineMl) {
+      // Dateline + own-correspondent byline (Sudhin, 4 Dec): e.g. "ലണ്ടൻ: മിഴി സ്വന്തം ലേഖകൻ"
+      $("rdMeta").insertAdjacentElement("afterend", el("p", "np-byline ml", byline(n)));
     }
     // Malayalam headline is the main (big) heading; English goes underneath, smaller.
     var mainMl = !!n.titleMl;
