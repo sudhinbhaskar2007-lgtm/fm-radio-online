@@ -856,16 +856,40 @@ body.news-view .eye-cursor { display: none; }
 .fm-ad .np-ad-label { color: #666; }
 .ad-link { display: block; width: 100%; }
 
-/* ---------- Floating WhatsApp button (4 Dec) ---------- */
-.wa-float { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px;
-  padding: 10px 18px 10px 10px; border-radius: 999px; background: #25d366; color: #fff; text-decoration: none;
+/* ---------- Floating WhatsApp chat (4 Dec) ---------- */
+.wa-float { position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; align-items: center; gap: 10px; border: 0; cursor: pointer;
+  padding: 10px 18px 10px 10px; border-radius: 999px; background: #25d366; color: #fff;
   font: 700 1rem/1 system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.3); transition: transform .15s; }
 .wa-float:hover { transform: translateY(-2px); }
 .wa-float svg { width: 34px; height: 34px; flex: none; }
 .mini:not([hidden]) ~ .wa-float { bottom: 84px; }
+body.news-view .wa-fm, body:not(.news-view) .wa-news { display: none !important; }
+.wa-panel { position: fixed; right: 16px; bottom: 84px; z-index: 45; width: min(380px, calc(100vw - 24px)); max-height: calc(100vh - 110px);
+  display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: #fff; color: #1c1a26;
+  box-shadow: 0 18px 50px rgba(0,0,0,.45); font-family: system-ui, "Noto Sans Malayalam", sans-serif; }
+.wa-panel[hidden] { display: none; }
+.mini:not([hidden]) ~ .wa-panel { bottom: 150px; max-height: calc(100vh - 176px); }
+.wa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 16px 18px; color: #fff;
+  background: linear-gradient(120deg, #e0359f, #ff7a1f); }
+.wa-head strong { display: block; font-size: 1.1rem; }
+.wa-head small { opacity: .9; font-size: .85rem; }
+.wa-x { background: none; border: 0; color: #fff; font-size: 1.8rem; line-height: 1; cursor: pointer; padding: 0 4px; }
+.wa-body { padding: 14px 16px 16px; overflow-y: auto; background: #f6f1f8; }
+.wa-hi { background: #fff; border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; font-size: .92rem; line-height: 1.5; }
+.wa-hi em { color: #666; font-size: .85rem; }
+.wa-body label { display: block; font-size: .85rem; font-weight: 600; color: #3a3546; margin: 8px 0 0; }
+.wa-body input, .wa-body textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 12px; font: 400 .95rem system-ui, sans-serif;
+  border: 1px solid #ddd3e3; border-radius: 12px; background: #fff; color: #1c1a26; resize: vertical; }
+.wa-body input:focus, .wa-body textarea:focus { outline: 2px solid #e0359f; border-color: transparent; }
+.wa-send { display: block; width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 999px; background: #25d366; color: #fff;
+  font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+.wa-note { text-align: center; font-size: .78rem; color: #777; margin: 8px 0 0; }
+.wa-err { color: #c0002a; font-size: .85rem; margin: 8px 0 0; }
 @media (max-width: 700px) {
   .wa-float { padding: 11px; right: 12px; bottom: 14px; }
-  .wa-float span { display: none; }
+  .wa-float span { display: none !important; }
   .wa-float svg { width: 30px; height: 30px; }
   .mini:not([hidden]) ~ .wa-float { bottom: 80px; }
+  .wa-panel { right: 12px; bottom: 76px; }
+  .mini:not([hidden]) ~ .wa-panel { bottom: 142px; max-height: calc(100vh - 160px); }
 }

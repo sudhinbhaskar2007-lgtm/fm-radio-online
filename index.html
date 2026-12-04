@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;600;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=47">
+  <link rel="stylesheet" href="assets/style.css?v=48">
   <script src="config.js?v=34"></script>
   <script src="news-data.js?v=34"></script>
   <!-- Google AdSense (fixed, labelled slots only; no auto ads) -->
@@ -344,14 +344,38 @@
     </div>
   </div>
 
-  <!-- Floating WhatsApp chat button (Sudhin, 4 Dec): number is not shown as text on the site -->
-  <a class="wa-float" href="https://wa.me/447467081180" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <!-- Floating WhatsApp chat (Sudhin, 4 Dec): opens a small form, then WhatsApp with the message filled in. Number never shown as text. -->
+  <button class="wa-float" id="waBtn" type="button" aria-haspopup="dialog" aria-controls="waPanel">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.9-1.9-6 0-6 4.9-10.7 11-10.7s11 4.8 11 10.7-4.9 10.8-11 10.8zm6-8c-.3-.2-1.9-1-2.2-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
-    <span>Chat with us</span>
-  </a>
+    <span class="wa-fm">Chat with RJ</span><span class="wa-news">Chat with us</span>
+  </button>
+  <div class="wa-panel" id="waPanel" role="dialog" aria-modal="false" aria-labelledby="waTitle" hidden>
+    <div class="wa-head">
+      <div><strong id="waTitle"><span class="wa-fm">Chat with RJ · ആർജെയോട് പറയൂ</span><span class="wa-news">Message Mizhi News · മിഴിയോട് പറയൂ</span></strong>
+        <small><span class="wa-fm">Mizhi FM · മിഴി എഫ്എം</span><span class="wa-news">Mizhi UK Malayalam News</span></small></div>
+      <button type="button" class="wa-x" id="waClose" aria-label="Close">×</button>
+    </div>
+    <form class="wa-body" id="waForm">
+      <p class="wa-hi"><span class="wa-fm">നമസ്കാരം! 👋 നിങ്ങളുടെ ആശംസ അറിയിക്കൂ, ഞങ്ങൾ ഓൺ എയറിൽ പറയാം.<br><em>Tell us your wish and we'll read it out on air.</em></span><span class="wa-news">നമസ്കാരം! 👋 വാർത്ത, അഭിപ്രായം, ചോദ്യം — എന്തും അയയ്ക്കൂ.<br><em>Send us news, feedback or a question.</em></span></p>
+      <div class="wa-fm">
+        <label>Occasion · അവസരം<input name="occasion" placeholder="e.g. Birthday, Onam, Anniversary"></label>
+        <label>Your wish / message · ആശംസ<textarea name="wish" rows="3" placeholder="What would you like us to say on air?"></textarea></label>
+        <label>Name to mention on air · പേര്<input name="onair" placeholder="e.g. Anoop &amp; family"></label>
+        <label>Anything else? (optional) · മറ്റെന്തെങ്കിലും<textarea name="notes" rows="2" placeholder="Song request or notes for the RJ"></textarea></label>
+      </div>
+      <div class="wa-news">
+        <label>Your name · പേര്<input name="name" placeholder="Your name"></label>
+        <label>Message · സന്ദേശം<textarea name="msg" rows="4" placeholder="Your news, feedback or question"></textarea></label>
+      </div>
+      <p class="wa-err" id="waErr" hidden>Please write your message first · ദയവായി സന്ദേശം എഴുതൂ</p>
+      <button class="wa-send" type="submit">Send via WhatsApp</button>
+      <p class="wa-note">Opens WhatsApp with your message filled in — just tap send there.</p>
+    </form>
+  </div>
 
   <audio id="audio" preload="none"></audio>
   <script src="assets/app.js?v=37"></script>
   <script src="assets/news.js?v=39"></script>
+  <script src="assets/wa.js?v=1"></script>
 </body>
 </html>
