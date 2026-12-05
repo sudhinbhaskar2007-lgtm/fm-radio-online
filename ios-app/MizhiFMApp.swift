@@ -3,6 +3,7 @@
 // and delete ContentView.swift. Then add Background Modes > Audio.
 
 import SwiftUI
+import Combine
 import AVFoundation
 import MediaPlayer
 import WebKit
@@ -30,6 +31,7 @@ struct MizhiFMApp: App {
 
 // MARK: - The radio player
 
+@MainActor
 final class RadioPlayer: ObservableObject {
     static let streamURL = URL(string: "https://mizhifm.duckdns.org/listen/mizhi_fm/radio.mp3")!
     static let apiURL = URL(string: "https://mizhifm.duckdns.org/api/nowplaying/mizhi_fm")!
@@ -53,11 +55,11 @@ final class RadioPlayer: ObservableObject {
         setUpLockScreenButtons()
         refreshNowPlaying()
         infoTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
-            self?.refreshNowPlaying()
+            Task { @MainActor in self?.refreshNowPlaying() }
         }
         // Mobile signal drops: if the stream gets stuck, reconnect.
         watchdog = Timer.scheduledTimer(withTimeInterval: 6, repeats: true) { [weak self] _ in
-            self?.checkStuck()
+            Task { @MainActor in self?.checkStuck() }
         }
     }
 
@@ -96,7 +98,7 @@ final class RadioPlayer: ObservableObject {
     @objc private func audioInterrupted(_ note: Notification) {
         guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
-        DispatchQueue.main.async {
+        Task { @MainActor in
             if type == .began {
                 self.resumeAfterInterruption = self.isPlaying
                 self.player?.pause()
@@ -127,24 +129,27 @@ final class RadioPlayer: ObservableObject {
     }
 
     private func refreshNowPlaying() {
-        URLSession.shared.dataTask(with: Self.apiURL) { [weak self] data, _, _ in
-            guard let data = data,
-                  let np = try? JSONDecoder().decode(NowPlayingResponse.self, from: data) else { return }
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                let song = np.now_playing.song
-                self.title = song.title.isEmpty ? "Mizhi FM" : song.title
-                self.artist = song.artist.isEmpty ? "Live radio" : song.artist
-                self.updateLockScreen()
-            }
-        }.resume()
+        Task {
+            guard let (data, _) = try? await URLSession.shared.data(from: Self.apiURL),
+                  let song = NowPlayingResponse.song(from: data) else { return }
+            title = song.title.isEmpty ? "Mizhi FM" : song.title
+            artist = song.artist.isEmpty ? "Live radio" : song.artist
+            updateLockScreen()
+        }
     }
 }
 
-private struct NowPlayingResponse: Decodable {
-    struct Current: Decodable { let song: Song }
-    struct Song: Decodable { let title: String; let artist: String }
-    let now_playing: Current
+// Reads "what's playing" from the AzuraCast API without needing Codable.
+enum NowPlayingResponse {
+    struct Song { let title: String; let artist: String }
+
+    static func song(from data: Data) -> Song? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let np = root["now_playing"] as? [String: Any],
+              let song = np["song"] as? [String: Any] else { return nil }
+        return Song(title: song["title"] as? String ?? "",
+                    artist: song["artist"] as? String ?? "")
+    }
 }
 
 // MARK: - Radio screen
