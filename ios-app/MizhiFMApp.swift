@@ -55,11 +55,11 @@ final class RadioPlayer: ObservableObject {
         setUpLockScreenButtons()
         refreshNowPlaying()
         infoTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.refreshNowPlaying() }
+            MainActor.assumeIsolated { self?.refreshNowPlaying() }
         }
         // Mobile signal drops: if the stream gets stuck, reconnect.
         watchdog = Timer.scheduledTimer(withTimeInterval: 6, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.checkStuck() }
+            MainActor.assumeIsolated { self?.checkStuck() }
         }
     }
 
