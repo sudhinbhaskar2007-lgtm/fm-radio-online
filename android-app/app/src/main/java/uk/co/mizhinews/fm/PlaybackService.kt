@@ -26,6 +26,7 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
+    private var pausedByOtherAudioAt = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -58,6 +59,25 @@ class PlaybackService : MediaLibraryService() {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (isPlaying) retries = 0
+            }
+
+            // A phone or WhatsApp call (or another app's sound) pauses the radio.
+            // When it hands the sound back, Android resumes us, but a live stream that sat
+            // paused would play old audio or stall. Reconnect so it comes back live.
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
+                    pausedByOtherAudioAt = System.currentTimeMillis()
+                } else if (playWhenReady && pausedByOtherAudioAt > 0) {
+                    val pausedFor = System.currentTimeMillis() - pausedByOtherAudioAt
+                    pausedByOtherAudioAt = 0
+                    if (pausedFor > 5_000L) {
+                        handler.post {
+                            player.setMediaItem(Radio.stationItem(this@PlaybackService))
+                            player.prepare()
+                            player.play()
+                        }
+                    }
+                }
             }
         })
 
