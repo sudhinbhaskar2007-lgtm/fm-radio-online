@@ -95,7 +95,7 @@ final class RadioPlayer: ObservableObject {
     }
 
     // Phone / WhatsApp calls pause the radio; when the call ends, come back live.
-    @objc private func audioInterrupted(_ note: Notification) {
+    @objc nonisolated private func audioInterrupted(_ note: Notification) {
         guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
         Task { @MainActor in
