@@ -41,4 +41,5 @@
     <string name="ad_label">ADVERTISEMENT</string>
     <string name="ad_desc">Advertisement: Shan Properties (UK) Ltd, connecting people with properties since 2008</string>
     <string name="ad_url">https://www.shanproperties.co.uk/</string>
+    <string name="reminder_channel">Listen reminders</string>
 </resources>

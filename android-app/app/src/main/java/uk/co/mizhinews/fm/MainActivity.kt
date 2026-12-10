@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
             insets
         }
         prefs = Prefs(this)
+        ListenReminder.scheduleNext(this)
 
         playButton = findViewById(R.id.playButton)
         playIcon = findViewById(R.id.playIcon)

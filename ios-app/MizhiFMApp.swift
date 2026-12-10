@@ -7,6 +7,7 @@ import Combine
 import AVFoundation
 import MediaPlayer
 import WebKit
+import UserNotifications
 
 let mizhiPink = Color(red: 0.88, green: 0.21, blue: 0.62)
 let mizhiOrange = Color(red: 1.0, green: 0.60, blue: 0.12)
@@ -215,8 +216,56 @@ struct RadioView: View {
             if !startedOnce {
                 startedOnce = true
                 if !radio.isPlaying { radio.play() }
+                ListenReminders.setUp()
             }
         }
+    }
+}
+
+// MARK: - Daily "listen now" notifications (made on the phone, no server)
+
+enum ListenReminders {
+    static let morning = [
+        "ഗുഡ് മോണിങ് യുകെ! RJ അനിലിനൊപ്പം ദിവസം തുടങ്ങാം 🎙️",
+        "Good Morning UK with RJ Anil is on now 🎙️",
+        "നല്ല മലയാളം പാട്ടുകളുമായി ഒരു സുപ്രഭാതം ☀️ ഇപ്പോൾ കേൾക്കൂ",
+        "Listen to your favourite Malayalam radio station 🎙️",
+    ]
+    static let evening = [
+        "ഓർമകൾ: പഴയ ഹിന്ദി, മലയാളം ഹിറ്റുകൾ ഇപ്പോൾ 🎶",
+        "Old Hindi and Malayalam hits on Mizhi FM now 🎶",
+        "ഇന്നത്തെ സായാഹ്നം മിഴി എഫ്എമ്മിനൊപ്പം 🎙️",
+        "Unwind with Mizhi FM tonight 🎙️",
+    ]
+
+    /// Asks once for permission, then sets 07:05 and 19:05 UK time, a different line each weekday.
+    static func setUp() {
+        let center = UNUserNotificationCenter.current()
+        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
+            guard granted else { return }
+            center.removePendingNotificationRequests(withIdentifiers:
+                (1...7).flatMap { ["mizhi-am-\($0)", "mizhi-pm-\($0)"] })
+            for weekday in 1...7 {
+                add(center, id: "mizhi-am-\(weekday)", weekday: weekday, hour: 7,
+                    text: morning[weekday % morning.count])
+                add(center, id: "mizhi-pm-\(weekday)", weekday: weekday, hour: 19,
+                    text: evening[weekday % evening.count])
+            }
+        }
+    }
+
+    private static func add(_ center: UNUserNotificationCenter, id: String, weekday: Int, hour: Int, text: String) {
+        let content = UNMutableNotificationContent()
+        content.title = "Mizhi FM"
+        content.body = text
+        content.sound = .default
+        var when = DateComponents()
+        when.timeZone = TimeZone(identifier: "Europe/London")
+        when.weekday = weekday
+        when.hour = hour
+        when.minute = 5
+        let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: true)
+        center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
     }
 }
 

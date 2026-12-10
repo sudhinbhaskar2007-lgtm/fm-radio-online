@@ -58,6 +58,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                Radio.isPlaying = isPlaying
                 if (isPlaying) retries = 0
             }
 
@@ -103,6 +104,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        Radio.isPlaying = false
         handler.removeCallbacksAndMessages(null)
         session?.run {
             player.release()

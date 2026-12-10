@@ -12,6 +12,9 @@ object Radio {
     const val ROOT_ID = "mizhi_root"
     const val STATION_ID = "mizhi_fm"
 
+    /** True while the radio is playing (so the listen reminder stays quiet). */
+    @Volatile var isPlaying = false
+
     @Volatile private var artBytes: ByteArray? = null
 
     private fun art(context: Context): ByteArray? {
