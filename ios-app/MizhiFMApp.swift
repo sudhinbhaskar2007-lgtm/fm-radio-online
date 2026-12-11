@@ -1,6 +1,7 @@
 // Mizhi FM iPhone app: live radio + News.
 // Paste this whole file over the app file Xcode made (e.g. "Mizhi_FMApp.swift")
-// and delete ContentView.swift. Then add Background Modes > Audio.
+// and delete ContentView.swift. Then, in Signing & Capabilities, add Background Modes
+// and tick "Audio, AirPlay, and Picture in Picture" (without it the radio stops when the screen locks).
 
 import SwiftUI
 import Combine
@@ -34,8 +35,12 @@ struct MizhiFMApp: App {
 
 @MainActor
 final class RadioPlayer: ObservableObject {
-    static let streamURL = URL(string: "https://mizhifm.duckdns.org/listen/mizhi_fm/radio.mp3")!
-    static let apiURL = URL(string: "https://mizhifm.duckdns.org/api/nowplaying/mizhi_fm")!
+    // Same radio server under two names. Some networks block "duckdns.org",
+    // so try our own domain first and switch to the other name if it fails.
+    static let hosts = ["radio.mizhinews.co.uk", "mizhifm.duckdns.org"]
+    private var hostIndex = 0
+    private var streamURL: URL { URL(string: "https://\(Self.hosts[hostIndex])/listen/mizhi_fm/radio.mp3")! }
+    private static func apiURL(_ host: String) -> URL { URL(string: "https://\(host)/api/nowplaying/mizhi_fm")! }
 
     @Published var isPlaying = false
     @Published var title = "Mizhi FM"
@@ -70,7 +75,9 @@ final class RadioPlayer: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
         // Always open a fresh connection so it plays live, not old buffered sound.
         player?.pause()
-        player = AVPlayer(url: Self.streamURL)
+        player = AVPlayer(url: streamURL)
+        // Keep playing when the screen locks (also needs Background Modes > Audio in Xcode).
+        player?.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
         player?.play()
         isPlaying = true
         stuckChecks = 0
@@ -91,7 +98,12 @@ final class RadioPlayer: ObservableObject {
             stuckChecks = 0
         } else {
             stuckChecks += 1
-            if stuckChecks >= 2 { play() }   // about 12 seconds without sound
+            // Failed straight away (blocked name), or about 12 seconds without sound:
+            // reconnect using the other server name.
+            if p.currentItem?.status == .failed || stuckChecks >= 2 {
+                hostIndex = (hostIndex + 1) % Self.hosts.count
+                play()
+            }
         }
     }
 
@@ -131,8 +143,13 @@ final class RadioPlayer: ObservableObject {
 
     private func refreshNowPlaying() {
         Task {
-            guard let (data, _) = try? await URLSession.shared.data(from: Self.apiURL),
-                  let song = NowPlayingResponse.song(from: data) else { return }
+            let first = Self.hosts[hostIndex]
+            var song: NowPlayingResponse.Song?
+            for host in [first] + Self.hosts.filter({ $0 != first }) {
+                if let (data, _) = try? await URLSession.shared.data(from: Self.apiURL(host)),
+                   let s = NowPlayingResponse.song(from: data) { song = s; break }
+            }
+            guard let song else { return }
             title = song.title.isEmpty ? "Mizhi FM" : song.title
             artist = song.artist.isEmpty ? "Live radio" : song.artist
             updateLockScreen()
