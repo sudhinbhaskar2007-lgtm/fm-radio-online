@@ -897,3 +897,17 @@ body.news-view .wa-fm, body:not(.news-view) .wa-news { display: none !important;
 /* Whole portrait poster on the article page (4 Dec) */
 .np-thumb-big.np-fit, .np-article .np-thumb-big.np-fit { aspect-ratio: auto; background: #f1eef4; }
 .np-thumb-big.np-fit img { height: auto; max-height: 90vh; object-fit: contain; margin: 0 auto; }
+
+/* Exchange rates box (News sidebar) */
+.np-fx-grid { display: grid; gap: 6px; margin: 10px 0 8px; }
+.np-fx-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.04); }
+.np-fx-row b { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.np-fx-row small { color: var(--muted); }
+.np-fx-main b { font-size: 1.35rem; }
+.np-fx-cross { margin: 0 0 4px !important; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.np-fx-note { margin: 0 !important; font-size: .78rem; color: var(--muted); }
+.np-fx-row[hidden] { display: none; }
+body.news-view .np-fx-row { background: #fff; border: 1px solid #e6e6e6; }
+body.news-view .np-fx-main { border-left: 4px solid var(--red); }
+body.news-view .np-fx-main b { color: var(--red); }
+body.news-view .np-fx-cross, body.news-view .np-fx-note, body.news-view .np-fx-row small { color: #555; }
