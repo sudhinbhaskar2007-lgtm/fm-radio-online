@@ -94,13 +94,30 @@
         $("npWeather").textContent = (WX[c.weather_code] || "🌡️") + " London " + Math.round(c.temperature_2m) + "°C";
         $("npWeather").hidden = false;
       }).catch(function () {});
-    getJSON("https://open.er-api.com/v6/latest/GBP")
-      .then(function (d) {
-        var r = d && d.rates && d.rates.INR; if (!r) return;
-        $("npFx").textContent = "£1 = ₹" + r.toFixed(2);
-        $("npFx").hidden = false;
-      }).catch(function () {});
   }
+
+  // Exchange rates: from our own server (functions/api/fx.js), so they show
+  // for every reader without the consent pop-up. Refreshed every 30 minutes.
+  function inr(n) { return "₹" + Number(n).toFixed(2); }
+  function loadFx() {
+    getJSON("/api/fx", { cache: "no-cache" }).then(function (d) {
+      if (!d || !d.gbp_inr) return;
+      $("npFx").textContent = "£1 = " + inr(d.gbp_inr) + " · €1 = " + inr(d.eur_inr) + " · $1 = " + inr(d.usd_inr);
+      $("npFx").hidden = false;
+      var box = $("npFxBox"); if (!box) return;
+      $("fxGbpInr").textContent = inr(d.gbp_inr);
+      $("fxEurInr").textContent = inr(d.eur_inr);
+      $("fxUsdInr").textContent = inr(d.usd_inr);
+      if (d.aed_inr) $("fxAedInr").textContent = inr(d.aed_inr); else $("fxAedRow").hidden = true;
+      $("fxCross").textContent = "£1 = €" + Number(d.gbp_eur).toFixed(3) + " · £1 = $" + Number(d.gbp_usd).toFixed(3);
+      if (d.updated) {
+        var t = new Date(d.updated);
+        if (!isNaN(t)) $("fxNote").innerHTML = "Rate as of " + t.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric", month: "short" }) + ", " + t.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) + " UK · <span class=\"ml\">ഇന്നത്തെ നിരക്ക്</span>";
+      }
+      box.hidden = false;
+    }).catch(function () {});
+  }
+  loadFx(); setInterval(loadFx, 1800000);
 
   // ---------------------------------------------------------------
   // Consent pop-up

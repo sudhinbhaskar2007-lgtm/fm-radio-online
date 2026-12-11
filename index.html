@@ -29,7 +29,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@400;600;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=49">
+  <link rel="stylesheet" href="assets/style.css?v=50">
   <script src="config.js?v=34"></script>
   <script src="news-data.js?v=34"></script>
   <!-- Google AdSense (fixed, labelled slots only; no auto ads) -->
@@ -244,6 +244,18 @@
           <a class="np-radio-link" href="#home">Open the full radio page →</a>
         </div>
 
+        <div class="np-box np-fx" id="npFxBox" hidden>
+          <h3>Exchange rates <span class="ml">വിനിമയ നിരക്ക്</span></h3>
+          <div class="np-fx-grid">
+            <div class="np-fx-row np-fx-main"><span>🇬🇧 £1</span><b id="fxGbpInr">–</b></div>
+            <div class="np-fx-row"><span>🇪🇺 €1</span><b id="fxEurInr">–</b></div>
+            <div class="np-fx-row"><span>🇺🇸 $1</span><b id="fxUsdInr">–</b></div>
+            <div class="np-fx-row" id="fxAedRow"><span>🇦🇪 1 AED <small class="ml">ദിർഹം</small></span><b id="fxAedInr">–</b></div>
+          </div>
+          <p class="np-fx-cross" id="fxCross"></p>
+          <p class="np-fx-note" id="fxNote">Live rate, updated daily · <span class="ml">ഇന്നത്തെ നിരക്ക്</span></p>
+        </div>
+
         <div class="np-box np-headlines" id="npHeadlines" hidden>
           <h3>Latest from Mizhi <span class="ml">പുതിയ വാർത്തകൾ</span></h3>
           <ol class="np-hl-list" id="npHlList"></ol>
@@ -284,7 +296,7 @@
       <ul>
         <li><strong>Remember your choices</strong> on this device (this consent and your radio volume).</li>
         <li><strong>Load fonts</strong> from Google Fonts.</li>
-        <li><strong>Show London weather and the £ to ₹ rate</strong> by asking Open-Meteo and ExchangeRate-API. Their servers see your IP address, like any website.</li>
+        <li><strong>Show London weather</strong> by asking Open-Meteo. Its servers see your IP address, like any website. (The £ to ₹ rate comes from our own server, so it shows for everyone.)</li>
       </ul>
       <p class="ml np-consent-ml">ഈ സൈറ്റ് സൗജന്യമായി നിലനിർത്താൻ Google AdSense വഴി ചില പരസ്യങ്ങൾ കാണിക്കുന്നു. പരസ്യങ്ങൾക്കായി Google കുക്കികൾ ഉപയോഗിച്ചേക്കാം; വ്യക്തിഗത പരസ്യങ്ങൾക്ക് മുമ്പ് Google പ്രത്യേകം അനുമതി ചോദിക്കും. കാലാവസ്ഥയും വിനിമയ നിരക്കും കാണിക്കാൻ പുറത്തുള്ള സേവനങ്ങളും ഉപയോഗിക്കുന്നു.</p>
       <div class="np-consent-btns">
@@ -375,7 +387,7 @@
 
   <audio id="audio" preload="none"></audio>
   <script src="assets/app.js?v=37"></script>
-  <script src="assets/news.js?v=40"></script>
+  <script src="assets/news.js?v=41"></script>
   <script src="assets/wa.js?v=1"></script>
 </body>
 </html>
