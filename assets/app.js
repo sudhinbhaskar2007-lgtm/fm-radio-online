@@ -97,13 +97,29 @@
   var streamUrls = [C.streamUrl, C.streamUrlBackup].filter(Boolean);
   var urlIndex = 0;
 
+  // Weak internet: after the sound stops to load twice within 5 minutes, switch to the
+  // small 64 kbps stream (low.aac). If the server has no small stream, stay on the normal one.
+  var lowQuality = false, lowAvailable = true, stallTimes = [], stuckTimer = null;
+  function streamUrl(u) {
+    return (lowQuality && lowAvailable) ? u.replace(/radio\.mp3$/, "low.aac") : u;
+  }
+  function noteStall() {
+    var now = Date.now();
+    stallTimes = stallTimes.filter(function (t) { return now - t < 300000; });
+    stallTimes.push(now);
+    if (!lowQuality && lowAvailable && stallTimes.length >= 2) {
+      lowQuality = true; stallTimes = [];
+      play();
+    }
+  }
+
   function play() {
     if (!C.streamUrl) { status.textContent = "No stream URL set yet. Add one in config.js."; return; }
     wantPlaying = true;
     setState("loading");
     status.textContent = "";
     // Add a cache-buster so we always join the live point, not a stale buffer.
-    var url = streamUrls[urlIndex % streamUrls.length];
+    var url = streamUrl(streamUrls[urlIndex % streamUrls.length]);
     var sep = url.indexOf("?") === -1 ? "?" : "&";
     audio.src = url + sep + "t=" + Date.now();
     var p = audio.play();
@@ -136,13 +152,16 @@
 
   function onError() {
     if (!wantPlaying) return;
-    if (retries < 5) {
+    // The small stream doesn't exist yet: go back to the normal one.
+    if (lowQuality && lowAvailable && audio.error) { lowAvailable = false; retries = 0; play(); return; }
+    if (retries < 30) {
       retries++;
+      if (retries >= 2) noteStall();
       urlIndex++; // try the other stream address
       setState("loading");
       status.textContent = "Connection lost, reconnecting…";
       clearTimeout(retryTimer);
-      retryTimer = setTimeout(play, retries === 1 ? 200 : 1500 * retries);
+      retryTimer = setTimeout(play, retries === 1 ? 200 : Math.min(1500 * retries, 15000));
     } else {
       wantPlaying = false; retries = 0; clearTimeout(watchdog);
       setState("stopped");
@@ -151,7 +170,17 @@
   }
 
   audio.addEventListener("playing", function () { clearTimeout(watchdog); retries = 0; setState("playing"); status.textContent = ""; });
-  audio.addEventListener("waiting", function () { if (wantPlaying) setState("loading"); });
+  audio.addEventListener("waiting", function () {
+    if (!wantPlaying) return;
+    setState("loading");
+    if (audio.currentTime > 0) {
+      noteStall();
+      // Stuck loading for 15 s: the connection silently died, so reconnect.
+      clearTimeout(stuckTimer);
+      stuckTimer = setTimeout(function () { if (wantPlaying && audio.readyState < 3) play(); }, 15000);
+    }
+  });
+  audio.addEventListener("playing", function () { clearTimeout(stuckTimer); });
   audio.addEventListener("error", onError);
   audio.addEventListener("stalled", function () { if (wantPlaying && audio.paused) onError(); });
   audio.addEventListener("ended", onError);
