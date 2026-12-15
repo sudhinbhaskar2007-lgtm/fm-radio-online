@@ -93,14 +93,19 @@
     }
   }
 
+  // Main address first, then the backup (one of them may be blocked on some networks).
+  var streamUrls = [C.streamUrl, C.streamUrlBackup].filter(Boolean);
+  var urlIndex = 0;
+
   function play() {
     if (!C.streamUrl) { status.textContent = "No stream URL set yet. Add one in config.js."; return; }
     wantPlaying = true;
     setState("loading");
     status.textContent = "";
     // Add a cache-buster so we always join the live point, not a stale buffer.
-    var sep = C.streamUrl.indexOf("?") === -1 ? "?" : "&";
-    audio.src = C.streamUrl + sep + "t=" + Date.now();
+    var url = streamUrls[urlIndex % streamUrls.length];
+    var sep = url.indexOf("?") === -1 ? "?" : "&";
+    audio.src = url + sep + "t=" + Date.now();
     var p = audio.play();
     if (p && p.catch) p.catch(onError);
     armWatchdog();
@@ -133,10 +138,11 @@
     if (!wantPlaying) return;
     if (retries < 5) {
       retries++;
+      urlIndex++; // try the other stream address
       setState("loading");
       status.textContent = "Connection lost, reconnecting…";
       clearTimeout(retryTimer);
-      retryTimer = setTimeout(play, 1500 * retries);
+      retryTimer = setTimeout(play, retries === 1 ? 200 : 1500 * retries);
     } else {
       wantPlaying = false; retries = 0; clearTimeout(watchdog);
       setState("stopped");
@@ -236,6 +242,10 @@
     var parse = parsers[C.nowPlayingType];
     if (!parse || !C.nowPlayingUrl) { setNowPlaying("", ""); return; }
     fetch(C.nowPlayingUrl, { cache: "no-store" })
+      .catch(function (e) {
+        if (!C.nowPlayingUrlBackup) throw e;
+        return fetch(C.nowPlayingUrlBackup, { cache: "no-store" });
+      })
       .then(function (r) { return r.json(); })
       .then(function (d) { var np = parse(d) || {}; setNowPlaying(np.title, np.artist); })
       .catch(function () { /* keep the last known title */ });

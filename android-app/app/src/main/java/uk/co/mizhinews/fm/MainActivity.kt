@@ -426,11 +426,21 @@ class MainActivity : ComponentActivity() {
         override fun run() {
             thread(isDaemon = true) {
                 try {
-                    val conn = URL(Radio.NOW_PLAYING_URL).openConnection() as HttpURLConnection
-                    conn.connectTimeout = 8000
-                    conn.readTimeout = 8000
-                    val text = conn.inputStream.bufferedReader().use { it.readText() }
-                    conn.disconnect()
+                    // Ask the server name that is working for the stream first, then the other.
+                    val hosts = listOf(Radio.HOSTS[Radio.hostIndex]) + Radio.HOSTS.filter { it != Radio.HOSTS[Radio.hostIndex] }
+                    var text: String? = null
+                    var lastError: Exception? = null
+                    for (h in hosts) {
+                        try {
+                            val conn = URL(Radio.nowPlayingUrl(h)).openConnection() as HttpURLConnection
+                            conn.connectTimeout = 8000
+                            conn.readTimeout = 8000
+                            text = conn.inputStream.bufferedReader().use { it.readText() }
+                            conn.disconnect()
+                            break
+                        } catch (e: Exception) { lastError = e }
+                    }
+                    if (text == null) throw lastError ?: Exception("offline")
                     val j = JSONObject(text)
                     val now = j.optJSONObject("now_playing")?.optJSONObject("song")
                     val next = j.optJSONObject("playing_next")?.optJSONObject("song")

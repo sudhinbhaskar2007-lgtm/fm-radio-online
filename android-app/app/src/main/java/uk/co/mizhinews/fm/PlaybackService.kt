@@ -46,13 +46,14 @@ class PlaybackService : MediaLibraryService() {
             override fun onPlayerError(error: PlaybackException) {
                 if (retries < 30) {
                     retries++
+                    // Try the other server name (one of them may be blocked on this network).
+                    Radio.nextHost()
+                    // First switch is instant; after that wait a little between tries.
                     handler.postDelayed({
-                        if (player.mediaItemCount == 0) {
-                            player.setMediaItem(Radio.stationItem(this@PlaybackService))
-                        }
+                        player.setMediaItem(Radio.stationItem(this@PlaybackService))
                         player.prepare()
                         player.play()
-                    }, 3000L)
+                    }, if (retries == 1) 300L else 3000L)
                 }
             }
 
