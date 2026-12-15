@@ -15,7 +15,18 @@ object Radio {
     val HOSTS = listOf("radio.mizhinews.co.uk", "mizhifm.duckdns.org")
     @Volatile var hostIndex = 0
 
-    val STREAM_URL: String get() = "https://${HOSTS[hostIndex]}/listen/mizhi_fm/radio.mp3"
+    /**
+     * Weak-signal mode: a small 64 kbps stream (about a third of the data of the normal
+     * 192 kbps one). The app moves to it by itself when the normal stream keeps stopping
+     * to load, so slow mobile data still plays without gaps. If the server has no small
+     * stream yet, the app notices and stays on the normal one.
+     */
+    @Volatile var lowQuality = false
+    @Volatile var lowAvailable = true
+
+    val STREAM_URL: String get() =
+        if (lowQuality && lowAvailable) "https://${HOSTS[hostIndex]}/listen/mizhi_fm/low.aac"
+        else "https://${HOSTS[hostIndex]}/listen/mizhi_fm/radio.mp3"
     fun nowPlayingUrl(host: String) = "https://$host/api/nowplaying/mizhi_fm"
 
     /** Moves to the other server name after a failure. */
@@ -25,6 +36,9 @@ object Radio {
 
     /** True while the radio is playing (so the listen reminder stays quiet). */
     @Volatile var isPlaying = false
+
+    /** Set once sound has started, so the first load is not counted as a stop. */
+    @Volatile var isPlayingStarted = false
 
     @Volatile private var artBytes: ByteArray? = null
 
