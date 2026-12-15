@@ -9,7 +9,11 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
@@ -26,6 +30,9 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private val handler = Handler(Looper.getMainLooper())
     private var retries = 0
+    private var pausedByOtherAudioAt = 0L
+    private val stallTimes = ArrayDeque<Long>()
+    private var stallCheck: Runnable? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -39,25 +46,109 @@ class PlaybackService : MediaLibraryService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            // Weak internet: keep up to 2 minutes of radio in hand, start after 2.5 s,
+            // and after a hiccup wait for 6 s of sound so it doesn't stop-start.
+            .setLoadControl(
+                DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(30_000, 120_000, 2_500, 6_000)
+                    .build()
+            )
+            // Notice a dead connection after 12 s instead of waiting much longer.
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(
+                    DefaultHttpDataSource.Factory()
+                        .setConnectTimeoutMs(10_000)
+                        .setReadTimeoutMs(12_000)
+                        .setAllowCrossProtocolRedirects(true)
+                )
+            )
             .build()
+
+        fun reconnect(delay: Long) {
+            handler.postDelayed({
+                player.setMediaItem(Radio.stationItem(this@PlaybackService))
+                player.prepare()
+                player.play()
+            }, delay)
+        }
+
+        // The sound stopped to load: note it. Two stops within 5 minutes means the
+        // connection is too slow for the normal stream, so move to the small one.
+        fun noteStall() {
+            val now = System.currentTimeMillis()
+            stallTimes.addLast(now)
+            while (stallTimes.isNotEmpty() && now - stallTimes.first() > 5 * 60_000L) stallTimes.removeFirst()
+            if (!Radio.lowQuality && Radio.lowAvailable && stallTimes.size >= 2) {
+                Radio.lowQuality = true
+                stallTimes.clear()
+                reconnect(0L)
+            }
+        }
 
         // Mobile signal drops in a moving car: keep retrying instead of giving up.
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) {
-                if (retries < 30) {
+                // The server has no small stream yet: go back to the normal one.
+                val badStatus = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+                if (Radio.lowQuality && badStatus == 404) {
+                    Radio.lowAvailable = false
+                    reconnect(0L)
+                    return
+                }
+                // Keep trying for a long time (moving car, weak signal), waiting longer each time.
+                if (retries < 200) {
                     retries++
-                    handler.postDelayed({
-                        if (player.mediaItemCount == 0) {
-                            player.setMediaItem(Radio.stationItem(this@PlaybackService))
+                    // Try the other server name (one of them may be blocked on this network).
+                    Radio.nextHost()
+                    // A failing connection is often a slow one too.
+                    if (retries >= 2) noteStall()
+                    // First switch is instant; after that wait a little between tries.
+                    reconnect(if (retries == 1) 300L else minOf(3000L * retries, 15_000L))
+                }
+            }
+
+            // If the sound has been stuck loading for 15 s, the connection has silently
+            // died: reconnect instead of staying quiet.
+            override fun onPlaybackStateChanged(state: Int) {
+                stallCheck?.let { handler.removeCallbacks(it) }
+                stallCheck = null
+                if (state == Player.STATE_BUFFERING && player.playWhenReady && Radio.isPlayingStarted) {
+                    noteStall()
+                    val check = Runnable {
+                        if (player.playbackState == Player.STATE_BUFFERING && player.playWhenReady) {
+                            reconnect(0L)
                         }
-                        player.prepare()
-                        player.play()
-                    }, 3000L)
+                    }
+                    stallCheck = check
+                    handler.postDelayed(check, 15_000L)
                 }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) retries = 0
+                Radio.isPlaying = isPlaying
+                if (isPlaying) {
+                    retries = 0
+                    Radio.isPlayingStarted = true
+                }
+            }
+
+            // A phone or WhatsApp call (or another app's sound) pauses the radio.
+            // When it hands the sound back, Android resumes us, but a live stream that sat
+            // paused would play old audio or stall. Reconnect so it comes back live.
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
+                    pausedByOtherAudioAt = System.currentTimeMillis()
+                } else if (playWhenReady && pausedByOtherAudioAt > 0) {
+                    val pausedFor = System.currentTimeMillis() - pausedByOtherAudioAt
+                    pausedByOtherAudioAt = 0
+                    if (pausedFor > 5_000L) {
+                        handler.post {
+                            player.setMediaItem(Radio.stationItem(this@PlaybackService))
+                            player.prepare()
+                            player.play()
+                        }
+                    }
+                }
             }
         })
 
@@ -83,6 +174,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     override fun onDestroy() {
+        Radio.isPlaying = false
         handler.removeCallbacksAndMessages(null)
         session?.run {
             player.release()
