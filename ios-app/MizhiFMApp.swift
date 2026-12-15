@@ -39,7 +39,16 @@ final class RadioPlayer: ObservableObject {
     // so try our own domain first and switch to the other name if it fails.
     static let hosts = ["radio.mizhinews.co.uk", "mizhifm.duckdns.org"]
     private var hostIndex = 0
-    private var streamURL: URL { URL(string: "https://\(Self.hosts[hostIndex])/listen/mizhi_fm/radio.mp3")! }
+    // Weak internet: after the sound stops to load twice within 5 minutes, use the small
+    // 64 kbps stream (about a third of the data). If the server has none, stay on the normal one.
+    private var lowQuality = false
+    private var lowAvailable = true
+    private var playedSinceStart = false
+    private var stallTimes: [Date] = []
+    private var streamURL: URL {
+        let file = (lowQuality && lowAvailable) ? "low.aac" : "radio.mp3"
+        return URL(string: "https://\(Self.hosts[hostIndex])/listen/mizhi_fm/\(file)")!
+    }
     private static func apiURL(_ host: String) -> URL { URL(string: "https://\(host)/api/nowplaying/mizhi_fm")! }
 
     @Published var isPlaying = false
@@ -75,7 +84,12 @@ final class RadioPlayer: ObservableObject {
         try? AVAudioSession.sharedInstance().setActive(true)
         // Always open a fresh connection so it plays live, not old buffered sound.
         player?.pause()
-        player = AVPlayer(url: streamURL)
+        let item = AVPlayerItem(url: streamURL)
+        // Keep up to a minute of radio in hand so short signal drops don't cut the sound.
+        item.preferredForwardBufferDuration = 60
+        player = AVPlayer(playerItem: item)
+        player?.automaticallyWaitsToMinimizeStalling = true
+        playedSinceStart = false
         // Keep playing when the screen locks (also needs Background Modes > Audio in Xcode).
         player?.audiovisualBackgroundPlaybackPolicy = .continuesIfPossible
         player?.play()
@@ -96,11 +110,30 @@ final class RadioPlayer: ObservableObject {
         guard isPlaying, let p = player else { return }
         if p.timeControlStatus == .playing {
             stuckChecks = 0
+            playedSinceStart = true
         } else {
             stuckChecks += 1
-            // Failed straight away (blocked name), or about 12 seconds without sound:
+            // The small stream doesn't exist on the server yet: go back to the normal one.
+            if lowQuality && lowAvailable && !playedSinceStart && p.currentItem?.status == .failed {
+                lowAvailable = false
+                play()
+                return
+            }
+            // Sound stopped to load after it had started: count it; twice in 5 minutes
+            // means the connection is too slow, so move to the small stream.
+            if stuckChecks == 1 && playedSinceStart {
+                let now = Date()
+                stallTimes = stallTimes.filter { now.timeIntervalSince($0) < 300 } + [now]
+                if !lowQuality && lowAvailable && stallTimes.count >= 2 {
+                    lowQuality = true
+                    stallTimes = []
+                    play()
+                    return
+                }
+            }
+            // Failed straight away (blocked name), or about 18 seconds without sound:
             // reconnect using the other server name.
-            if p.currentItem?.status == .failed || stuckChecks >= 2 {
+            if p.currentItem?.status == .failed || stuckChecks >= 3 {
                 hostIndex = (hostIndex + 1) % Self.hosts.count
                 play()
             }
