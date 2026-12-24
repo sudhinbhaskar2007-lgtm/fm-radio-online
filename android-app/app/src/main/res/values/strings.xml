@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Mizhi FM</string>
     <string name="station_ml">മിഴി എഫ്എം</string>
+    <string name="catchphrase">മിഴികളിലൂടെ മനസ്സിലേക്ക്…</string>
     <string name="tagline">Malayalam radio from the UK</string>
     <string name="play">Play</string>
     <string name="stop">Stop</string>

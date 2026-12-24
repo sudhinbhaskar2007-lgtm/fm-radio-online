@@ -225,6 +225,10 @@ struct RadioView: View {
                 Text("മിഴി എഫ്എം")
                     .font(.title3)
                     .foregroundColor(.white.opacity(0.85))
+                Text("മിഴികളിലൂടെ മനസ്സിലേക്ക്…")
+                    .font(.subheadline.italic())
+                    .foregroundColor(.white.opacity(0.8))
+                    .padding(.top, -14)
 
                 Text(radio.isPlaying ? "● LIVE NOW" : "LIVE RADIO")
                     .font(.caption.bold())

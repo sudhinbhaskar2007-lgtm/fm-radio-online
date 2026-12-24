@@ -91,6 +91,17 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/catchphrase"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/catchphrase"
+                android:textColor="#E9DFF0"
+                android:textSize="16sp"
+                android:textStyle="italic" />
+
+            <TextView
                 android:id="@+id/airPill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
