@@ -1,7 +1,7 @@
 // Caches the page shell so the site opens instantly and works offline.
 // The live audio stream and now-playing data are never cached.
-var CACHE = "radio-shell-v45";
-var SHELL = ["./", "index.html", "config.js", "assets/style.css", "assets/app.js", "news.html", "news-data.js", "assets/news.js", "data/news.json", "data/gallery.json", "assets/logo-eye.png", "assets/eye-poster.jpg"];
+var CACHE = "radio-shell-v46";
+var SHELL = ["./", "index.html", "config.js", "assets/style.css", "assets/app.js", "news.html", "news-data.js", "assets/news.js", "data/news.json", "data/gallery.json", "assets/logo-eye.png", "assets/eye-poster.jpg?v=2"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
