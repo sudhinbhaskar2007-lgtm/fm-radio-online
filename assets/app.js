@@ -184,7 +184,7 @@
       title: title || C.stationName,
       artist: artist || C.stationName,
       album: (C.stationName || "") + " Live",
-      artwork: [{ src: C.logoImage || "assets/icon.svg", sizes: "512x512" }]
+      artwork: [{ src: "assets/icon-512.png?v=3", sizes: "512x512", type: "image/png" }]
     });
   }
 
@@ -460,7 +460,7 @@
   el.setAttribute("aria-hidden", "true");
   el.innerHTML =
     '<span class="ec-ring"></span><span class="ec-ring ec-ring2"></span>' +
-    '<img class="ec-eye" src="assets/eye-cursor.webp" alt="" width="40" height="40">';
+    '<img class="ec-eye" src="assets/eye-cursor.webp?v=2" alt="" width="40" height="40">';
   document.body.appendChild(el);
   document.documentElement.classList.add("has-eye-cursor");
 

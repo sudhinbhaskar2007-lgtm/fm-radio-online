@@ -12,7 +12,7 @@ window.RADIO_CONFIG = {
   tagline: "Your music. Your community. Live, 24/7.",
   frequency: "",                 // e.g. "101.4" shown as a badge; leave "" for online-only
   logoText: "MIZHI",              // big letters in the logo (used if logoImage is "")
-  logoImage: "",                 // e.g. "assets/logo.png" to use your own logo
+  logoImage: "assets/logo-eye.png", // e.g. "assets/logo.png" to use your own logo
   accentColor: "#e0359f",        // main brand colour (magenta from the eye)
   accentColor2: "#ff9a1f",       // second gradient colour (orange glow)
 

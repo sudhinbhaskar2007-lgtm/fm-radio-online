@@ -335,6 +335,9 @@ body.reader-open, body.consent-open { overflow: hidden; }
 
 /* Masthead */
 .np-mast { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 26px; padding-bottom: 22px; }
+.np-mast-logo { flex: none; width: 96px; height: 96px; }
+.np-mast-text { flex: 1; min-width: 0; }
+@media (max-width: 720px) { .np-mast { gap: 14px; } .np-mast-logo { width: 64px; height: 64px; } }
 .nw-title {
   margin: 0; font-size: clamp(1.9rem, 5.5vw, 3.2rem); font-weight: 800; letter-spacing: -0.015em; line-height: 1.05;
   background: linear-gradient(90deg, var(--iris) 0%, #19b6c9 30%, #fff 55%, var(--accent2) 100%);
