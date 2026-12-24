@@ -18,7 +18,7 @@ export async function onRequestGet(context) {
   } catch (e) {}
 
   const target = origin + "/#story=" + id;
-  let title = "Mizhi UK Malayalam News", desc = "Malayalam news for the UK.", img = origin + "/assets/eye-poster.jpg";
+  let title = "Mizhi UK Malayalam News", desc = "Malayalam news for the UK.", img = origin + "/assets/share-logo.jpg";
   let small = "";
   try {
     const t = await env.ASSETS.fetch(new Request(origin + "/assets/share/" + id + ".jpg", { method: "HEAD" }));
