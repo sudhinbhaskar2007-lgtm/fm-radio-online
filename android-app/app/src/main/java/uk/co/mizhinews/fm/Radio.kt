@@ -7,8 +7,19 @@ import androidx.media3.common.MediaMetadata
 
 /** Station details shared by the app screen, the car screen and the auto-play receiver. */
 object Radio {
-    const val STREAM_URL = "https://mizhifm.duckdns.org/listen/mizhi_fm/radio.mp3"
-    const val NOW_PLAYING_URL = "https://mizhifm.duckdns.org/api/nowplaying/mizhi_fm"
+    /**
+     * The same radio server under two names. Some mobile, work and home networks block
+     * "duckdns.org" addresses, so the app tries our own domain first and falls back to the
+     * old name. Whichever one worked last is remembered for the next play.
+     */
+    val HOSTS = listOf("radio.mizhinews.co.uk", "mizhifm.duckdns.org")
+    @Volatile var hostIndex = 0
+
+    val STREAM_URL: String get() = "https://${HOSTS[hostIndex]}/listen/mizhi_fm/radio.mp3"
+    fun nowPlayingUrl(host: String) = "https://$host/api/nowplaying/mizhi_fm"
+
+    /** Moves to the other server name after a failure. */
+    fun nextHost() { hostIndex = (hostIndex + 1) % HOSTS.size }
     const val ROOT_ID = "mizhi_root"
     const val STATION_ID = "mizhi_fm"
 
