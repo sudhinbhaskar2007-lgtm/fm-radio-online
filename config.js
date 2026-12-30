@@ -12,7 +12,7 @@ window.RADIO_CONFIG = {
   tagline: "Your music. Your community. Live, 24/7.",
   frequency: "",                 // e.g. "101.4" shown as a badge; leave "" for online-only
   logoText: "MIZHI",              // big letters in the logo (used if logoImage is "")
-  logoImage: "",                 // e.g. "assets/logo.png" to use your own logo
+  logoImage: "assets/logo-eye.png", // e.g. "assets/logo.png" to use your own logo
   accentColor: "#e0359f",        // main brand colour (magenta from the eye)
   accentColor2: "#ff9a1f",       // second gradient colour (orange glow)
 
@@ -24,9 +24,9 @@ window.RADIO_CONFIG = {
   // ---- Background video ------------------------------------------
   // The looping blinking-eye animation behind the page. Set both to ""
   // to use a plain gradient instead.
-  backgroundVideo: "assets/eye-bg.mp4",
-  backgroundVideoMobile: "assets/eye-bg-mobile.mp4",
-  backgroundPoster: "assets/eye-poster.jpg",
+  backgroundVideo: "assets/eye-bg.mp4?v=2",
+  backgroundVideoMobile: "assets/eye-bg-mobile.mp4?v=2",
+  backgroundPoster: "assets/eye-poster.jpg?v=2",
 
   // ---- Stream ---------------------------------------------------
   // The direct audio URL of your stream. MUST be https:// for the

@@ -140,7 +140,8 @@ assets/app.js            player, now playing, schedule logic
 assets/eye-bg.mp4        background animation (desktop, 1080p)
 assets/eye-bg-mobile.mp4 background animation (phones, 720p)
 assets/eye-poster.jpg    still frame shown while the video loads
-assets/icon.svg          browser tab / home-screen icon
+assets/logo-eye.png      round eye logo (header)
+assets/icon-512.png      browser tab / home-screen icon
 manifest.webmanifest     "Add to Home Screen" settings
 sw.js                    offline support for the page shell
 .github/workflows/pages.yml  automatic GitHub Pages deploy

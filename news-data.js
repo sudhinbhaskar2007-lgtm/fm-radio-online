@@ -16,8 +16,8 @@
 window.MIZHI_NEWS_PAGE = {
   title: "Mizhi UK Malayalam News",
   titleMl: "മിഴി യുകെ മലയാളം വാർത്ത",
-  tagline: "News for Malayalis in the UK",
-  taglineMl: "യുകെ മലയാളികളുടെ വാർത്താ ലോകം",
+  tagline: "",
+  taglineMl: "മിഴികളിലൂടെ മനസ്സിലേക്ക്...",
 
   // Category menu (id, English, Malayalam, colour)
   categories: [
