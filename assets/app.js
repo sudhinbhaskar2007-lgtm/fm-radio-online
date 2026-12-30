@@ -118,7 +118,7 @@
     clearTimeout(watchdog);
     watchdog = setTimeout(function () {
       if (wantPlaying && (audio.paused || audio.readyState < 3)) onError();
-    }, 12000);
+    }, retries === 0 ? 7000 : 12000); // a blocked address can hang: switch to the backup quicker
   }
 
   function stop() {
